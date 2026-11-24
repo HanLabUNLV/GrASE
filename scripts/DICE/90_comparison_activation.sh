@@ -89,6 +89,6 @@ for CT in $CTS; do for M in $MAPS; do
   TABLES+=("$OUT/upset.$M/exonic_parts_three_tools.tsv")
 done; done
 DRAW=$(IFS=,; echo "${TABLES[*]}")
-Rscript $R/compare_parts_upset.R --draw "$DRAW" &> "$DICE/comparison/upset.draw.log"
+Rscript $R/compare_parts_upset.R --draw "$DRAW" --dex_name satuRn &> "$DICE/comparison/upset.draw.log"
 grep "^axes:" "$DICE/comparison/upset.draw.log"
 echo "=== UpSet plots done: $DRAW"
