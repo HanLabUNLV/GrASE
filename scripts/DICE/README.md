@@ -9,7 +9,8 @@ cutoff `PVAL` (0.01, used by `exontest.R`, the outward walk and the
 comparisons), the python that imports HTSeq (`PY`), the per-gene DEXSeq GFF
 directory, where the STAR pass 2 output is (`STAR_OUT_FMT`, `BAM_SUFFIX`), the
 alignment inputs, the cell types of each panel and the lineage and activation
-contrasts.
+contrasts, and for stages 92-98 the output folder `FIGS_OUT` and the gene-level
+inputs `GENE_LEVEL_DIR`.
 Any of them can be overridden from the environment, e.g.
 `DICE=/path/to/DICE bash 70_exontest_lineage.sh`. Core counts stay with each
 driver.
@@ -20,7 +21,7 @@ Stage 10 writes the bipartitions to `bipartition.v34/` with `bubble_path_split.R
 (`--split=bipartition`, GENCODE v34 graphs). Stage 20 writes the filtered
 bipartitions to `$SPLIT_DIR` (default `bipartition.filtered`); later stages
 read them there and the splice graphs from `$GRAPHML_DIR` (default `graphml`).
-Each stage stops if its output already exists.
+Each stage stops if its output already exists, except stages 92-98, which overwrite.
 
 | Script | What it does |
 |---|---|
@@ -38,6 +39,9 @@ Each stage stops if its output already exists.
 | `80_outward_walk_activation.sh` | Outward walk on the activation terminal calls; each panel builds and counts intronic parts for its own called genes (`--subset_called`) |
 | `85_volcano_activation.sh` | Activation panel, CD4 and CD8: volcano plots on the log odds ratio (`plot_volcano.R`) |
 | `90_comparison_activation.sh` | Activation panel, CD4 and CD8: GrASE against rMATS and satuRn, and the three on exonic parts with UpSet plots (`compare_rmats_grase.R`, `compare_dexseq_grase.R`, `compare_rmats_dexseq.R`, `compare_parts_upset.R`) |
+| `92_supp_tables.sh` | Supplementary Tables 4-7: the called sides of stage 70 per class and panel, one row per side and one per side and contrast, terminal tables with the stage 80 walk verdict (`supp_tables.py`); `.tsv` in `supp_tables/`, `.tsv.gz` in `$FIGS_OUT` |
+| `95_enrichment.sh` | GO enrichment of the genes with a called side, per contrast and pooled, DE genes excluded (`grase_enrichment.R`; DESeq2 results and expression tables from `$GENE_LEVEL_DIR`), into `enrichment_<panel>/`; then Supplementary Table 8 in `$FIGS_OUT` (`make_enrichment_supp.py`) |
+| `98_case_figures.sh` | Case-study figures (AIF1, ARHGAP9, PTPRC, XBP1, CD44, the stage 90 UpSet plots by class) as PDF, EPS, SVG and PNG in `$FIGS_OUT` (`plot_test_results.R`, `plot_cd45_lfc.R`, `plot_xbp1.R`) |
 
 Stages 30-60 of the per-part route, superseded by `30_signature_counts.sh` and kept for
 the earlier counts:

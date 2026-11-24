@@ -37,7 +37,7 @@ opt_list <- list(
   make_option("--analysis", type = "character"),
   make_option("--kind", type = "character", default = "terminal"),
   make_option("--unit", type = "character", default = "exsj"),
-  make_option("--model", type = "character", default = "betabinom_EBmap",
+  make_option("--model", type = "character", default = "betabinom_EBapprox",
               help = "model in the results file name, as exontest.R --model [default %default]"),
   make_option("--conditions", type = "character"),
   make_option("--comparison", type = "character", default = NULL),

@@ -45,6 +45,12 @@ ALIGN_DIR=${ALIGN_DIR:-/mnt/carrie/SRA/dump/star_primary}
 # STAR temporary files (BAM sorting) on local NVMe rather than the NFS output tree
 STAR_TMP=${STAR_TMP:-/mnt/scratch/$USER/star_tmp}
 
+# Figures and supplementary tables of stages 92-98 (gzipped tables, PDF/EPS/SVG/PNG figures)
+FIGS_OUT=${FIGS_OUT:-$DICE/GrASE_figures_tables}
+# Gene-level inputs of the GO enrichment (stage 95): DESeq_<panel>/deseq2_<contrast>.txt
+# (DESeq2 per contrast) and expr_<panel>_forgoseq.tsv (mean CPM per gene)
+GENE_LEVEL_DIR=${GENE_LEVEL_DIR:-$DICE/DESeq2}
+
 # Cell types: all 13, and the three panels cut from them (stage 40)
 ALL13='B,CD4,CD4_N_STIM,CD8,CD8_N_STIM,MONO.CLASSIC,MONO.NONCLASSIC,NK,TH1,TH17,TH2,TREG_MEMORY,TREG_NAIVE'
 CD4V2_SET='CD4,CD4_N_STIM,TH1,TH2,TH17'
