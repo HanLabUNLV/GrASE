@@ -64,8 +64,9 @@ model end that exists in both states says the boundary is real, not that it is
 specific to the state the call claims.
 
 TERMINI_OUT=<path> also writes one row per scored terminus (contrast, gene,
-event, side, anchor, end, part_called, walk, exists hit), the input of
-longread_side_support.py.
+event, side, anchor, end, part_called, walk, exists hit, rank: the exact rank
+the MH test stratifies by), the input of longread_side_support.py and of the
+per-contrast MH odds ratios.
 
 Usage: [PANEL=activation [LRSRC=isoseq]] [TERMINI_OUT=termini.tsv] python3 -I outward_walk_longread.py [window] [minpres] [mode]
 """
@@ -280,7 +281,7 @@ for r in csv.DictReader(open(f"{PAN}/outward_walk_verdict.tsv"), delimiter="\t")
     verd[r["contrast"]].append(r)
 
 TOUT = open(os.environ["TERMINI_OUT"], "w") if os.environ.get("TERMINI_OUT") else None
-if TOUT: TOUT.write("contrast\tgene\tevent\tside\tanchor\tend\tpart_called\twalk\texists\n")
+if TOUT: TOUT.write("contrast\tgene\tevent\tside\tanchor\tend\tpart_called\twalk\texists\trank\n")
 cells = collections.Counter(); hits = collections.Counter(); rank_n = collections.Counter()
 n_skip_stim = collections.Counter()
 bg_n = collections.Counter(); bg_h = collections.Counter()
@@ -322,7 +323,7 @@ for trt, ref in PAIRS:
             TOUT.write("\t".join([f"{trt}_vs_{ref}", r["gene"], r["event"], r["side"], anc, kind,
                                    r["part_called"], grp,
                                    str(int(hit(ds, "exists", "5" if kind == "5prime" else "3",
-                                               chrom_of[g], strand, pos, dpi)))]) + "\n")
+                                               chrom_of[g], strand, pos, dpi))), str(max(rk, 0))]) + "\n")
         e = "5" if kind == "5prime" else "3"
         cell = (kind, grp)
         cells[cell] += 1

@@ -8,15 +8,25 @@
   outward_walk_longread.tsv    percent of called sides with a long-read model end within the window of
                                the boundary the walk names, by quartile of d_support; from the
                                QUARTILE_TSV files longread_side_support.py writes
+  outward_walk_mh_by_contrast.tsv
+                               per contrast and end (5'/3'), and pooled over the lineage contrasts: the
+                               Mantel-Haenszel OR that a walk_stops terminus carries the long-read end
+                               (`exists`) against a walk_continues one, stratified by exact rank, with the
+                               Robins-Breslow-Greenland 95% interval -- the estimator of
+                               outward_walk_longread.py's mh_or(), whose pooled rows it reproduces; from the
+                               TERMINI_OUT files of outward_walk_longread.py. Unit is the terminus.
 
-Usage: python3 -I outward_tables.py --dice DIR --lineage_lr lin.tsv --activation_lr act.tsv --out DIR
+Usage: python3 -I outward_tables.py --dice DIR --lineage_lr lin.tsv --activation_lr act.tsv
+         --lineage_termini lin.termini.tsv --activation_termini act.termini.tsv --out DIR
 """
-import argparse, csv, collections, os
+import argparse, csv, collections, math, os
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--dice", required=True)
 ap.add_argument("--lineage_lr", required=True)
 ap.add_argument("--activation_lr", required=True)
+ap.add_argument("--lineage_termini", required=True)
+ap.add_argument("--activation_termini", required=True)
 ap.add_argument("--out", required=True)
 a = ap.parse_args()
 PANELS = ("activation", "lineage")
@@ -64,4 +74,31 @@ with open(os.path.join(a.out, "outward_walk_longread.tsv"), "w") as fh:
     for q, lab in (("Q1", "Q1 (lowest)"), ("Q2", "Q2"), ("Q3", "Q3"), ("Q4", "Q4 (highest)"), ("all", "Total")):
         fh.write(lab + "\t" + "\t".join(lr[(p, q, w)]["percent"] + "%" for p, w in COLS) + "\t"
                  + "\t".join("%s/%s" % (lr[(p, q, w)]["supported"], lr[(p, q, w)]["sides"]) for p, w in COLS) + "\n")
-print("wrote outward_walk_outcome.tsv, outward_walk_longread.tsv in", a.out)
+
+def mh(n, h):
+    R = S = vp = vm = vq = 0.0
+    for rk in {k[1] for k in n}:
+        n1, x1 = n[("walk_stops", rk)], h[("walk_stops", rk)]
+        n2, x2 = n[("walk_continues", rk)], h[("walk_continues", rk)]
+        if n1 == 0 or n2 == 0: continue
+        t = n1 + n2; ad, bc = x1 * (n2 - x2) / t, (n1 - x1) * x2 / t
+        R += ad; S += bc
+        P, Q = (x1 + n2 - x2) / t, (n1 - x1 + x2) / t
+        vp += P * ad; vm += P * bc + Q * ad; vq += Q * bc
+    if R <= 0 or S <= 0: return ("NA",) * 3
+    OR = R / S; se = math.sqrt(vp / (2 * R * R) + vm / (2 * R * S) + vq / (2 * S * S))
+    return tuple("%.3f" % v for v in (OR, OR * math.exp(-1.96 * se), OR * math.exp(1.96 * se)))
+
+with open(os.path.join(a.out, "outward_walk_mh_by_contrast.tsv"), "w") as fh:
+    fh.write("panel\tcontrast\tend\tor\tlo\thi\tn_stops\tn_continues\n")
+    for pan, f in (("lineage", a.lineage_termini), ("activation", a.activation_termini)):
+        N = collections.defaultdict(collections.Counter); H = collections.defaultdict(collections.Counter)
+        for r in csv.DictReader(open(f), delimiter="\t"):
+            if r["walk"] not in ("walk_stops", "walk_continues"): continue
+            k2 = (r["walk"], int(r["rank"]))
+            for ctr in ([r["contrast"], "pooled"] if pan == "lineage" else [r["contrast"]]):
+                N[(ctr, r["end"])][k2] += 1; H[(ctr, r["end"])][k2] += int(r["exists"])
+        for k in sorted(N, key=lambda k: (k[0] == "pooled", k)):
+            ns = sum(v for (w, _), v in N[k].items() if w == "walk_stops")
+            fh.write("\t".join((pan, k[0], k[1]) + mh(N[k], H[k]) + (str(ns), str(sum(N[k].values()) - ns))) + "\n")
+print("wrote outward_walk_outcome.tsv, outward_walk_longread.tsv, outward_walk_mh_by_contrast.tsv in", a.out)
