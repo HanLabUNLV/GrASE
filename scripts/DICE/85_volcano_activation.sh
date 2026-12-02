@@ -6,7 +6,7 @@
 # Output: $DICE/comparison/volcano/volcano.<celltype>.{png,pdf}
 set -eu
 . "$(dirname "$0")/config.sh"
-G=$DICE/grase_activation_exsj/test_bipartition.exsj
+G=$DICE/grase_activation_results/test_bipartition.exsj
 OUT=$DICE/comparison/volcano
 mkdir -p "$OUT"
 for CT in ${1:-CD4 CD8}; do

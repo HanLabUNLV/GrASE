@@ -56,10 +56,10 @@ def gz(path):
 
 os.makedirs(OUT, exist_ok=True); os.makedirs(SHARED, exist_ok=True)
 for no, panel, cls in TABLES:
-    src = os.path.join(P, "grase_%s_exsj" % panel, "test_bipartition.exsj.%s_%s.annotated.txt" % (cls, args.model))
+    src = os.path.join(P, "grase_%s_results" % panel, "test_bipartition.exsj.%s_%s.annotated.txt" % (cls, args.model))
     walk = {}
     if cls == "terminal":
-        for r in csv.DictReader(open(os.path.join(P, "intronparts", panel, "ig", "outward_walk_verdict.partitions.tsv")), delimiter="\t"):
+        for r in csv.DictReader(open(os.path.join(P, "outer_walk_results", panel, "outward_walk_verdict.partitions.tsv")), delimiter="\t"):
             walk[(r["contrast"], r["gene"], r["event"], r["side"])] = r["walk"]
     rows, sides = [], {}
     n_missing_walk = 0

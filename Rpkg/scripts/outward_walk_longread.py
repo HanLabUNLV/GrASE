@@ -41,9 +41,8 @@ an annotated terminus, not that the terminus is real. The retired analyses are
 under dead_scripts/ with the figures they produced. What remains here is the
 walk's own discrimination, which is a differential criterion throughout.
 
-Gene edge: with the intergenic flanks built (IG=1) a gene-edge terminus HAS an
-outward flank, so those termini are INCLUDED. Without them the flank is absent
-and the walk cannot judge the side.
+Gene edge: the walk builds intergenic flanks, so a gene-edge terminus HAS an
+outward flank and those termini are INCLUDED.
 
 ACTIVATION PANEL (PANEL=activation). The long reads are from resting cells
 only, so for CD4_N_STIM_vs_CD4 and CD8_N_STIM_vs_CD8 only the resting side has a
@@ -68,7 +67,7 @@ TERMINI_OUT=<path> also writes one row per scored terminus (contrast, gene,
 event, side, anchor, end, part_called, walk, exists hit), the input of
 longread_side_support.py.
 
-Usage: IG=1 [PANEL=activation [LRSRC=isoseq]] [TERMINI_OUT=termini.tsv] python3 -I outward_walk_longread.py [window] [minpres] [mode]
+Usage: [PANEL=activation [LRSRC=isoseq]] [TERMINI_OUT=termini.tsv] python3 -I outward_walk_longread.py [window] [minpres] [mode]
 """
 import os, re, csv, math, bisect, collections, sys
 from scipy.stats import chi2
@@ -77,12 +76,9 @@ W       = int(sys.argv[1])   if len(sys.argv) > 1 else 100
 MINPRES = int(sys.argv[2])   if len(sys.argv) > 2 else 2
 MODE    = sys.argv[3]        if len(sys.argv) > 3 else "pooled"
 D = os.environ.get("DICE", "/mnt/data1/home/mirahan/DICE")
-IG  = os.environ.get("IG", "0") == "1"
-MAN = f"{D}/intronparts_ig/intronparts_manifest.tsv" if IG else \
-      f"{D}/intronparts/intronparts_manifest.tsv"
 ACT = os.environ.get("PANEL", "lineage") == "activation"
-PAN = f"{D}/intronparts/{'activation' if ACT else 'lineage'}" + ("/ig" if IG else "")
-sys.stderr.write("IG=%s  manifest=%s  panel=%s\n" % (IG, MAN, PAN))
+PAN = f"{D}/outer_walk_results/{'activation' if ACT else 'lineage'}"   # stage 80 output
+sys.stderr.write("panel=%s\n" % PAN)
 TR = {"DRR465268":"CD4","DRR465269":"CD4","DRR465270":"CD4","DRR465271":"CD4",
  "DRR465272":"CD4","DRR465273":"CD4","DRR465274":"CD4","DRR465275":"CD4",
  "DRR465276":"CD4","DRR465277":"CD4","DRR465278":"CD4","DRR465279":"CD8",
@@ -280,10 +276,8 @@ def dnear(g, pos, low):
     return max((pos - lo) if low else (hi - pos), 0)
 verd = collections.defaultdict(list)
 for r in csv.DictReader(open(f"{PAN}/outward_walk_verdict.tsv"), delimiter="\t"):
-    # `gene_edge` stays TRUE geometrically even once a flank exists, so it must
-    # NOT be used to skip rows in IG mode -- that would discard exactly the
-    # termini the flanks were built to make testable.
-    if IG or r["gene_edge"] != "TRUE": verd[r["contrast"]].append(r)
+    # every terminus, gene-edge ones included: their intergenic flank makes them testable
+    verd[r["contrast"]].append(r)
 
 TOUT = open(os.environ["TERMINI_OUT"], "w") if os.environ.get("TERMINI_OUT") else None
 if TOUT: TOUT.write("contrast\tgene\tevent\tside\tanchor\tend\tpart_called\twalk\texists\n")

@@ -9,7 +9,7 @@ set -eu
 cd "$DICE"
 ARMS=${1:-"internal terminal"}
 C=$DICE/$COUNT_DIR
-OUT=$DICE/grase_activation_exsj
+OUT=$DICE/grase_activation_results
 mkdir -p "$OUT"
 
 CTR=$ACTIVATION_CTR

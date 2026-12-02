@@ -23,7 +23,7 @@ de_genes () {   # de_genes <deseq2 file>: ids without version, padj < 0.05
 }
 contrasts () { echo "$1" | tr ',' '\n' | sed 's/:/_vs_/'; }   # trt:ref -> trt_vs_ref
 run_panel () {   # run_panel <panel> <contrasts, trt:ref>
-  local pan=$1 GR=$DICE/grase_$1_exsj E=$DICE/enrichment_$1
+  local pan=$1 GR=$DICE/grase_$1_results E=$DICE/enrichment_$1
   local dd=$GENE_LEVEL_DIR/DESeq_$pan ex=$GENE_LEVEL_DIR/expr_${pan}_forgoseq.tsv
   mkdir -p "$E"
   local RED=$E/reduced.tsv

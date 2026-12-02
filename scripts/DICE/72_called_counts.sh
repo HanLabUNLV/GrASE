@@ -10,7 +10,7 @@ set -eu -o pipefail
 cd "$DICE"
 for P in ${*:-lineage activation}; do
   for A in internal terminal; do
-    G=grase_${P}_exsj
+    G=grase_${P}_results
     RES=$G/test_bipartition.exsj.${A}_${MODEL}.annotated.txt
     OUTP=$G/test_bipartition.exsj.${A}_${MODEL}.called_counts
     [ -s "$RES" ] || { echo "missing $RES -- run 70_exontest_$P.sh" >&2; exit 1; }

@@ -6,15 +6,15 @@
 # BAMs. Intronic parts are built and counted for the panel's called genes only
 # (--subset_called), so each panel has its own parts and counts.
 # Usage: bash 80_outward_walk_lineage.sh [cores]
-# Output: intronparts/lineage/ig/outward_walk_verdict.tsv
+# Output: outer_walk_results/lineage/outward_walk_verdict.tsv
 set -eu
 . "$(dirname "$0")/config.sh"
 cd "$DICE"
 CORES=${1:-24}
 SAMTOOLS=${SAMTOOLS:-/mnt/data1/home/mirahan/miniconda3/envs/cnr_bam/bin/samtools}   # needs view -N (>= 1.12)
-W=intronparts/lineage/ig
+W=outer_walk_results/lineage
 CTR=$LINEAGE_CTR
-RES=grase_lineage_exsj/test_bipartition.exsj.terminal_${MODEL}.annotated.txt
+RES=grase_lineage_results/test_bipartition.exsj.terminal_${MODEL}.annotated.txt
 CDIR=$COUNT_DIR/bipartition.exsj.terminal.counts   # the per-gene counts stage 70 tested
 PARTS=$COUNT_DIR/parts
 [ -s "$RES" ] || { echo "missing $RES -- run 70_exontest_lineage.sh" >&2; exit 1; }
