@@ -1,6 +1,6 @@
 #!/bin/bash
-# Case-study figures on the stage 70 results, into $FIGS_OUT as PDF with EPS, SVG and 600 dpi PNG
-# copies; logs and the per-gene result rows in $DICE/figs_work. Events are those of the stage 10 split:
+# Case-study figures on the stage 70 results, into $FIGS_OUT as PDF with an SVG
+# copy; logs and the per-gene result rows in $DICE/figs_work. Events are those of the stage 10 split:
 #   AIF1 terminal ev6 (D1 AIF-1 first-exon routes, D2 E009 IRT-1 type), lineage
 #   ARHGAP9 terminal ev41 (side 1 holds ARHGAP9-203, side 2 ARHGAP9-204), activation
 #   PTPRC internal ev6 (exon 3 -> B junction) and the log2 fold change panel (plot_cd45_lfc.R), with
@@ -59,6 +59,6 @@ for c in CD4 CD8; do cp $DICE/comparison/$c/upset.graph/upset_exonic_parts.by_cl
 
 FIGS="AIF1_ev6 ARHGAP9_ev41 cd45_ev6 cd45_lfc cd45_region xbp1_graph xbp1_lfc xbp1_prop CD44_ev182 upset_by_class.CD4 upset_by_class.CD8"
 for b in $FIGS; do
-  f=$O/$b.pdf; pdftocairo -svg "$f" "$O/$b.svg"; pdftocairo -png -r 600 -singlefile "$f" "$O/$b"; pdftops -eps "$f" "$O/$b.eps"
+  pdftocairo -svg "$O/$b.pdf" "$O/$b.svg"
 done
 for b in $FIGS; do ls -l --time-style=+%T $O/$b.pdf; done

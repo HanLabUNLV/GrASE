@@ -28,10 +28,9 @@ python3 -I "$GRASE/scripts/DICE/outward_tables.py" --dice "$DICE" \
   --lineage_termini "$O/lineage.termini.tsv" --activation_termini "$O/activation.termini.tsv" --out "$O"
 cp "$O/outward_walk_outcome.tsv" "$O/outward_walk_longread.tsv" "$O/outward_walk_mh_by_contrast.tsv" "$FIGS_OUT/"
 
-# the tables as figures: PDF master, then SVG, PNG and EPS, all in $O and $FIGS_OUT
+# the tables as figures: PDF, and SVG from it, in $O and $FIGS_OUT
 Rscript "$GRASE/scripts/DICE/plot_outward_tables.R" "$O" "$O"
 for b in outward_walk_longread outward_walk_outcome outward_walk_mh_forest; do
-  f=$O/$b.pdf; pdftocairo -svg "$f" "$O/$b.svg"; pdftocairo -png -r 600 -singlefile "$f" "$O/$b"; pdftops -eps "$f" "$O/$b.eps"
-  cp "$O/$b".{pdf,svg,png,eps} "$FIGS_OUT/"
+  pdftocairo -svg "$O/$b.pdf" "$O/$b.svg"; cp "$O/$b".{pdf,svg} "$FIGS_OUT/"
 done
 column -t -s $'\t' "$O/outward_walk_outcome.tsv"; echo; column -t -s $'\t' "$O/outward_walk_longread.tsv"

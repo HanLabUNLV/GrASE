@@ -3,7 +3,7 @@
 # contrast and pooled over the panel (biological process; molecular function for the pooled runs), with
 # grase_enrichment.R: genes differentially expressed in the contrast (DESeq2 padj < 0.05) excluded,
 # P(called) ~ ns(log(n_events)) + ns(log(total_expr)). Gene-level inputs from $GENE_LEVEL_DIR.
-# Then Supplementary Table 8 (make_enrichment_supp.py) in $FIGS_OUT.
+# Then Supplementary Table 15 (make_enrichment_supp.py) in $FIGS_OUT.
 # Output: $DICE/enrichment_<panel>/<contrast|pooled|pooled_MF>/. Rerunning overwrites it.
 # Usage: bash 95_enrichment.sh
 set -euo pipefail
@@ -50,4 +50,4 @@ wait $p1; wait $p2
 mkdir -p "$FIGS_OUT"
 python3 "$GRASE/scripts/DICE/make_enrichment_supp.py" --dice "$DICE" \
   --lineage "$(contrasts "$LINEAGE_CTR" | paste -sd,)" --activation "$(contrasts "$ACTIVATION_CTR" | paste -sd,)" \
-  --out "$FIGS_OUT/Supplementary_Table_8.enrichment_DEexcluded.xlsx"
+  --out "$FIGS_OUT/Supplementary_Table_15.enrichment_DEexcluded.xlsx"

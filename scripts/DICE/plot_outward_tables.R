@@ -52,13 +52,15 @@ t9 <- t9[t9$class != "Total", ]
 m <- as.matrix(t9[, c("lineage", "activation")]); rownames(m) <- t9$class
 f <- sweep(m, 2, colSums(m), "/") * 100
 COL9 <- c("#67000d", "#c0392b", "#f1948a", "#2c7fb8", "#bdbdbd", "#e0e0e0")
-pdf(file.path(OUT, "outward_walk_outcome.pdf"), width = 8, height = 3.2)
-layout(matrix(1:2, 2), heights = c(1.3, 1))
-par(mar = c(4, 6.5, 1, 1))
+## narrow, so a table fits beside it on the page: legend in one column under the bars
+pdf(file.path(OUT, "outward_walk_outcome.pdf"), width = 4.6, height = 3.1)
+layout(matrix(1:2, 2), heights = c(1.35, 1))
+par(mar = c(4, 5.6, 1, 0.8))
 barplot(f, horiz = TRUE, col = COL9, border = "white", las = 1, xlab = "Called terminal sides (%)",
-        names.arg = sprintf("%s\n(n=%s)", colnames(m), format(colSums(m), big.mark = ",")), cex.names = 0.8)
+        names.arg = sprintf("%s\n(n=%s)", colnames(m), trimws(format(colSums(m), big.mark = ","))), cex.names = 0.75,
+        cex.axis = 0.8, cex.lab = 0.85)
 par(mar = c(0, 0, 0, 0)); plot.new()
-legend("center", rownames(f), fill = COL9, border = NA, ncol = 2, bty = "n", cex = 0.72)
+legend("center", rownames(f), fill = COL9, border = NA, ncol = 1, bty = "n", cex = 0.68)
 invisible(dev.off())
 
 d <- read.table(file.path(TAB, "outward_walk_mh_by_contrast.tsv"), header = TRUE, sep = "\t", stringsAsFactors = FALSE)

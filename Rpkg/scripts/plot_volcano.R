@@ -13,7 +13,7 @@
 ## when --gff_dir is given.
 ## Usage: Rscript plot_volcano.R --grase <internal.annotated.txt>,<terminal.annotated.txt> --labels internal,terminal
 ##          --contrast <name> --gff_dir <per-gene DEXSeq GFF dir> --out <prefix>
-## Output: <prefix>.png and <prefix>.pdf (points rasterized)
+## Output: <prefix>.pdf (points rasterized)
 suppressPackageStartupMessages({library(optparse); library(data.table); library(ggplot2); library(grase)})
 o <- parse_args(OptionParser(option_list = list(
   make_option("--grase",      type = "character", help = "annotated exontest.R results, comma separated"),
@@ -102,6 +102,5 @@ p <- ggplot(L[order(called)], aes(x, y, colour = Call)) +
   theme(legend.position = "bottom", panel.grid.minor = element_blank(), strip.background = element_rect(fill = "grey95"))
 h <- 1.2 + 2.8 * length(labs)
 w <- 1 + 3 * length(meas)
-ggsave(paste0(o$out, ".png"), p, width = w, height = h, dpi = 200, device = ragg::agg_png)
 ggsave(paste0(o$out, ".pdf"), p, width = w, height = h, device = cairo_pdf)
-cat("wrote", paste0(o$out, c(".png", ".pdf")), "\n")
+cat("wrote", paste0(o$out, ".pdf"), "\n")

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Supplementary Tables 4-7: the called sides of stage 70 (terminal and internal, lineage and activation),
+# Supplementary Tables 11-14: the called sides of stage 70 (terminal and internal, lineage and activation),
 # each in two layouts, one row per side and one row per side and contrast; the terminal tables carry the
 # stage 80 outward walk verdict (supp_tables.py). Uncompressed tables in $DICE/supp_tables, gzipped
 # copies in $FIGS_OUT. Rerunning overwrites them.

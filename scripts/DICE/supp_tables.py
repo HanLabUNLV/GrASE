@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Supplementary Tables 4-7: significant bipartition sides of the DICE primary-assembly run.
+"""Supplementary Tables 11-14: significant bipartition sides of the DICE primary-assembly run.
 
-  Table 4  terminal (TSS/TTS) sides, lineage       Table 5  terminal sides, activation
-  Table 6  internal sides, lineage                 Table 7  internal sides, activation
+  Table 11 terminal (TSS/TTS) sides, lineage       Table 12 terminal sides, activation
+  Table 13 internal sides, lineage                 Table 14 internal sides, activation
 
 Each in two layouts, as the earlier tables: COLLAPSED (one row per side; n_contrasts and
 contrasts say which contrasts called it, delta_pi and padj from the contrast with the largest
 |delta_pi|) and BY CONTRAST (one row per called side per contrast, the row count equals the
-called count of Supplementary Table 8). A side is called by the `significant` column of the
+called count of Supplementary Table 10). A side is called by the `significant` column of the
 stage 70 annotated results (the default call rule, including both read floors).
 
 Terminal tables replace the earlier localization columns (that test was withdrawn) with the
@@ -31,8 +31,8 @@ ap.add_argument("--out", required=True, help="directory of the uncompressed tabl
 ap.add_argument("--shared", required=True, help="directory of the gzipped tables")
 args = ap.parse_args()
 P, OUT, SHARED = args.dice, args.out, args.shared
-TABLES = [(4, "lineage", "terminal"), (5, "activation", "terminal"),
-          (6, "lineage", "internal"), (7, "activation", "internal")]
+TABLES = [(11, "lineage", "terminal"), (12, "activation", "terminal"),
+          (13, "lineage", "internal"), (14, "activation", "internal")]
 csv.field_size_limit(sys.maxsize)
 
 def num(x):
