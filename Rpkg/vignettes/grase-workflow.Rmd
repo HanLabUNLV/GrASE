@@ -106,8 +106,8 @@ WD=/path/to/project
 ```
 
 For human GENCODE v28 and v34, Steps 0a and 0c can be skipped entirely. The
-splicing graphs, bipartitions, per-gene GTFs and DEXSeq GFFs are deposited at
-[doi:10.5281/zenodo.23141907](https://doi.org/10.5281/zenodo.23141907). Download
+splicing graphs, bipartitions and DEXSeq GFFs are deposited at
+[doi:10.5281/zenodo.24881241](https://doi.org/10.5281/zenodo.24881241). Download
 them, then start at Step 0b and count your BAMs against the `dexseq.gff`
 deposited alongside the graphs. Counting against a GFF you prepared yourself
 will not join: exonic part numbers are assigned per GFF.
@@ -946,7 +946,7 @@ wrapper around the scripts above and takes its settings from `config.sh`
 (`GSE188847_bipartition/`, next to the clone). The contrast is `COVID19:Control`.
 
 The example uses the per-part alternative to Stage 3 (exonic-part counts plus STAR junction counts), so its test and volcano drivers pass `--count_per_part`. Two choices differ from a from-scratch run. The annotation is GENCODE v34, used as
-deposited (graphs, filtered bipartitions and per-gene GFFs, doi:10.5281/zenodo.23141907,
+deposited (graphs, filtered bipartitions and per-gene GFFs, doi:10.5281/zenodo.24881241,
 unpacked in `ANNOT`), so Stages 0 to 2 are not repeated. The reads were aligned to
 Ensembl 107 (contigs `1..22,X,Y,MT`) and no realignment is needed: stage 00 only
 renames `chrN` to `N` in the GFFs.

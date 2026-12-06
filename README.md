@@ -89,30 +89,28 @@ WD=/path/to/project
 
 ### Stage 1. Download the annotation files and count reads
 
-The splicing graphs, per-gene GTFs, per-gene DEXSeq GFFs and filtered
-bipartitions depend only on the annotation, not on your samples. For human
-GENCODE v28 and v34 they are deposited at
-[doi:10.5281/zenodo.23141907](https://doi.org/10.5281/zenodo.23141907). For any
+The splicing graphs, per-gene DEXSeq GFFs and filtered bipartitions depend only
+on the annotation, not on your samples. For human GENCODE v28 and v34 they are
+deposited at
+[doi:10.5281/zenodo.24881241](https://doi.org/10.5281/zenodo.24881241). For any
 other annotation, build them as described in
 [Building the annotation files from scratch](#building-the-annotation-files-from-scratch-optional).
 
 | File | Unpacks to | Contents |
 |------|------------|----------|
-| `graphml.v{28,34}.tgz` | `graphml.v{28,34}/` | per-gene splicing graphs |
-| `gtf.gencode.v{28,34}.tgz` | `gtf/` | per-gene GTFs |
-| `dexseq.gff.gencode.v{28,34}.tgz` | `dexseq.gff/` | per-gene DEXSeq GFFs (flattened exonic parts) |
-| `bipartition.v{28,34}.filtered.tgz` | `bipartition.filtered/` | bipartitions, one file per gene and event class (`<gene>.bipartition.internal.txt`, `<gene>.bipartition.terminal.txt`) |
+| `graphml.v{28,34}.tgz` | `graphml/` (v34), `graphml.v28/` (v28) | per-gene splicing graphs |
+| `dexseq.gff.v{28,34}.tgz` | `dexseq.gff/` | per-gene DEXSeq GFFs (flattened exonic parts) |
+| `bipartition.filtered.v{28,34}.tgz` | `bipartition.filtered/` | bipartitions, one file per gene and event class (`<gene>.bipartition.internal.txt`, `<gene>.bipartition.terminal.txt`) |
 
 ```bash
 V=34    # or 28
-Z=https://zenodo.org/records/23141907/files
+Z=https://zenodo.org/records/24881241/files
 mkdir -p ${WD}/ref
-for f in graphml.v${V}.tgz gtf.gencode.v${V}.tgz dexseq.gff.gencode.v${V}.tgz \
-         bipartition.v${V}.filtered.tgz; do
+for f in graphml.v${V}.tgz dexseq.gff.v${V}.tgz bipartition.filtered.v${V}.tgz; do
     curl -L -o ${WD}/$f "$Z/$f?download=1"
     tar xzf ${WD}/$f -C ${WD}
 done
-mv ${WD}/graphml.v${V} ${WD}/graphml
+[ -d ${WD}/graphml.v${V} ] && mv ${WD}/graphml.v${V} ${WD}/graphml   # the v28 archive unpacks to graphml.v28/
 
 # Concatenate the per-gene GFFs into the single GFF the counter reads.
 cat ${WD}/dexseq.gff/*.dexseq.gff > ${WD}/ref/gencode.dexseq.bygene.gff
@@ -156,8 +154,8 @@ Expected layout after Stage 1:
 
 ```
 <project>/
-|-- ref/genelist  gene IDs to build graphs for (one per line)
-|-- gtf/          ENSG*.gtf          (one per gene)
+|-- ref/genelist  gene IDs to build graphs for (from-scratch build only)
+|-- gtf/          ENSG*.gtf          (one per gene; only for the transcript plots, split from the GENCODE GTF)
 |-- dexseq.gff/   ENSG*.dexseq.gff
 |-- graphml/      ENSG*.graphml
 |-- bipartition.filtered/  ENSG*.bipartition.{internal,terminal}.txt
@@ -353,7 +351,20 @@ bipartition as routes through the graph, with R and L marking a route that reach
 the transcript start or end. **D** plots the path proportion across conditions,
 length-normalized by default.
 
-**The splicing graph and the transcript structure**, via two exported functions:
+**The splicing graph and the transcript structure**, via two exported functions.
+The transcript plot reads a per-gene GTF; if you started from the deposited files,
+split the GENCODE annotation GTF the graphs were built from (the same release) into
+`gtf/` first:
+
+```bash
+mkdir -p ${WD}/gtf
+awk -v outdir="${WD}/gtf" '{
+    if (match($0, /gene_id "[^"]+"/)) {
+        id = substr($0, RSTART+9, RLENGTH-10);
+        f = outdir "/" id ".gtf"; print >> f; close(f)
+    }
+}' ${WD}/ref/gencode.v34.annotation.gtf
+```
 
 ```r
 library(grase); library(igraph); library(SplicingGraphs)
@@ -481,7 +492,7 @@ See the vignette for the full option reference, terminal events, worked figure e
 `scripts/GSE188847/` runs every step on a public dataset: post-mortem brain
 RNA-seq, 21 COVID19 and 22 Control samples, paired-end 2x150, dUTP, aligned to
 Ensembl 107, with the GENCODE v34 annotation used as deposited
-([doi:10.5281/zenodo.23141907](https://doi.org/10.5281/zenodo.23141907)). Settings are
+([doi:10.5281/zenodo.24881241](https://doi.org/10.5281/zenodo.24881241)). Settings are
 in `config.sh`; output goes to `GSE188847_bipartition/` next to the clone.
 
 | Stage | Driver | What it does |
@@ -589,6 +600,14 @@ Rscript Rpkg/scripts/filterTerminal.R \
     --outdir=${WD}/bipartition.filtered \
     --split_type=bipartition
 ```
+
+## Data and code availability
+
+The data underlying this article are available in zenodo, at https://doi.org/10.5281/zenodo.24881241
+
+The GrASE package is available on github at https://github.com/HanLabUNLV/GrASE.
+
+The version of source code of GrASE used in the manuscript is archived at https://doi.org/10.5281/zenodo.24883046. The version of source codes used for the simulation evaluation and benchmarking in the manuscript is archived at https://doi.org/10.5281/zenodo.24883026.
 
 ## References
 
