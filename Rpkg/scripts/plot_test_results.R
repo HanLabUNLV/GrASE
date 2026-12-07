@@ -699,9 +699,16 @@ if (is.null(matched)) {
   }
   n_d1 <- sum(vapply(e_groups, function(g) g[[1]] == "D1", logical(1)))
   n_d2 <- sum(vapply(e_groups, function(g) g[[1]] == "D2", logical(1)))
+  ## routes read 5' -> 3': a source R means separate starts, a sink L separate ends
+  from_R <- matched$source == "R"; to_L <- matched$sink == "L"
+  route_desc <- if (from_R && to_L) "D1 and D2 routes start and end apart" else
+    if (from_R) "D1 and D2 routes start apart and converge at the sink" else
+    if (to_L)   "D1 and D2 routes diverge at the source and end apart" else
+                "D1 and D2 routes diverge at the source and reconverge at the sink"
   mtext(sprintf(paste0(PL[["C"]], "   Tested bipartition %s-%s as graph routes along the exons: ",
-                       "source (blue) diverges into D1 vs D2 routes"),
-                matched$source, matched$sink), side = 3, line = 0.2, adj = 0, cex = 0.78)
+                       "%s; shared parts S in blue"),
+                matched$source, matched$sink, route_desc),
+        side = 3, line = 0.2, adj = 0, cex = 0.78)
   xlab <- sprintf(paste0("exonic parts, genomic order  ->   (D1: %d route(s), %d transcript(s) ",
                          "total; D2: %d route(s), %d transcript(s) total)"),
                   n_d1, n_tx(matched$transcripts1), n_d2, n_tx(matched$transcripts2))
